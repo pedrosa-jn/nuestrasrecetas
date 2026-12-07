@@ -139,7 +139,9 @@ function esRutaInicio(url) {
 	return url.pathname.endsWith('/') || /(?:^|\/)index\.html$/.test(url.pathname);
 }
 
-function navbarCuentaArtwork() { return `<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 81.67 49.45" fill="#8b0000"><g data-reveal-word="" style="--word:0"><use href="./images/navbar/CTA_Navbar_shapes.svg?v=shapes-20261118#word-0"/></g><g data-reveal-word="" style="--word:1"><use href="./images/navbar/CTA_Navbar_shapes.svg?v=shapes-20261118#word-1"/></g><g data-reveal-word="" style="--word:2"><use href="./images/navbar/CTA_Navbar_shapes.svg?v=shapes-20261118#word-2"/></g><g data-reveal-word="" style="--word:3"><use href="./images/navbar/CTA_Navbar_shapes.svg?v=shapes-20261118#word-3"/></g></svg>`; }
+function cuentaCtaCopy(mobile = false) {
+ return `<span class="MenuCuenta_Boton">Añadir receta</span>${mobile ? '<span class="MenuCuenta_Descripcion">O reporta un error en alguna receta.</span>' : ''}`;
+}
 
 function renderizarMenu(categoriaActiva) {
 	const menuDesktop = document.querySelector('.MenuDesktop');
@@ -147,9 +149,9 @@ function renderizarMenu(categoriaActiva) {
 
 	if (menuDesktop) {
 		menuDesktop.innerHTML = CATEGORIAS.map(categoria => `
-			<a href="${urlCategoria(categoria.id)}" data-categoria="${textoSeguro(categoria.id)}"${categoria.id === categoriaActiva ? ' class="activo" aria-current="page"' : ''}>${textoSeguro(categoria.nombre)}<span class="NavStroke" aria-hidden="true" style="--stroke:url('../images/navbar/stroke-${({frios:8,guisos:6,pasta:1,carnes:4,pescado:3,huevos:9,otros:2,postres:7})[categoria.id]??0}.svg?v=burgundy-20261118')"></span></a>`).join('');
+			<a href="${urlCategoria(categoria.id)}" data-categoria="${textoSeguro(categoria.id)}"${categoria.id === categoriaActiva ? ' class="activo" aria-current="page"' : ''}>${categoria.id === "huevos" ? '<span class="NavHuevosUnder">H</span><span class="NavHuevosOver">UEVOS</span>' : textoSeguro(categoria.nombre)}<span class="NavStroke" aria-hidden="true" style="--stroke:url('../images/navbar/stroke-${({frios:8,guisos:6,pasta:1,carnes:4,pescado:3,huevos:9,otros:2,postres:7})[categoria.id]??0}.svg?v=burgundy-20261118')"></span></a>`).join('');
 
-		menuDesktop.insertAdjacentHTML('beforeend', `<a class="MenuCuenta" href="./participa.html" aria-label="La Cuenta">${navbarCuentaArtwork()}</a>`);
+		menuDesktop.insertAdjacentHTML('beforeend', `<a class="MenuCuenta MenuCuenta--desktop" href="./participa.html">${cuentaCtaCopy()}</a>`);
 		const activo = menuDesktop.querySelector('.MenuDesktop a.activo');
 		if (activo) {
 			let idAnterior = null;
@@ -209,10 +211,7 @@ function renderizarMenu(categoriaActiva) {
 				<span class="MenuMobile_Numero">${dosDigitos(indice + 1)}</span>
 				<span class="MenuMobile_Nombre">${textoSeguro(categoria.nombre)}</span>
 			</a>`).join('');
-		menuMobile.insertAdjacentHTML('beforeend', `<a class="MenuCuenta" href="./participa.html">
-			<span class="MenuCuenta_Boton">Añade una receta más</span>
-			<span class="MenuCuenta_Descripcion">O reporta un error en alguna receta.</span>
-		</a>`);
+		menuMobile.insertAdjacentHTML('beforeend', `<a class="MenuCuenta MenuCuenta--mobile" href="./participa.html">${cuentaCtaCopy(true)}</a>`);
 	}
 }
 
@@ -666,6 +665,7 @@ function iniciarModal(recetas, categoriaId, rejilla) {
 		}
 		// Preparación activa estimada: excluye esperas y cocción sin intervención.
 		const metadatos = [receta.tiempo || 'Por estimar', receta.dificultad || 'Por valorar'];
+		if (Number.isInteger(receta.raciones) && receta.raciones > 0) metadatos.push(`${receta.raciones} ${receta.raciones === 1 ? 'persona' : 'personas'}`);
 		datos.replaceChildren(...metadatos.map((valor, indice) => {
 			const etiqueta = document.createElement('span');
 			etiqueta.textContent = valor.toLocaleUpperCase('es');

@@ -110,3 +110,77 @@
  -webkit-mask-image:url('../images/navbar/stroke-0.svg?v=burgundy-20261118');
  mask-image:url('../images/navbar/stroke-0.svg?v=burgundy-20261118');
 }
+
+/* Draw the wider mark outside the H, crossing only its lower-left tip. */
+.SiteHeader .MenuDesktop a[data-categoria="huevos"]{isolation:isolate}
+.NavHuevosUnder{position:relative;z-index:0}
+.NavHuevosOver{position:relative;z-index:2}
+.SiteHeader .MenuDesktop a[data-categoria="huevos"] .NavStroke{z-index:1;transform:translateX(8%) scaleX(1.33);transform-origin:right center}
+
+/* One CTA language, two proportions. */
+.SiteHeader a.MenuCuenta{color:#8b0000;text-align:center;text-transform:none;letter-spacing:0}
+.SiteHeader a.MenuCuenta .MenuCuenta_Boton{
+ display:grid;place-items:center;box-sizing:border-box;border:1px solid #f5f5f0;
+ background:#8b0000;color:#f5f5f0;border-radius:999px;
+ font-family:"Barlow Condensed",sans-serif;font-weight:700;text-transform:uppercase;
+ transition:background-color 180ms ease,color 180ms ease,border-color 180ms ease;
+}
+.SiteHeader a.MenuCuenta .MenuCuenta_Descripcion{
+ display:block;font-family:"Barlow Condensed",sans-serif;font-weight:400;letter-spacing:0;text-transform:none;
+}
+.SiteHeader a.MenuCuenta:focus-visible{outline:1px solid #8b0000;outline-offset:3px}
+@media(hover:hover) and (pointer:fine){
+ .SiteHeader a.MenuCuenta:is(:hover,:focus-visible) .MenuCuenta_Boton{border-color:#8b0000;background:#f5f5f0;color:#8b0000}
+}
+.SiteHeader .MenuDesktop a.MenuCuenta--desktop{
+ display:grid;grid-template-columns:minmax(0,max-content);justify-content:center;align-content:center;justify-items:stretch;
+ gap:3px;height:auto;width:max-content;min-width:0;margin:0 4px 0 clamp(10px,1.3vw,20px);padding:0;flex:none;transform:none;
+}
+.MenuCuenta--desktop .MenuCuenta_Boton{font-size:clamp(12px,1.03vw,15px);line-height:1;padding:6px 15px;min-height:32px}
+@media (min-width:701px) and (max-width:900px) and (hover:hover) and (pointer:fine){
+ .SiteHeader .MenuDesktop{gap:clamp(5px,.8vw,8px);margin-right:12px}
+ .SiteHeader > a > img{margin-left:18px}
+ .SiteHeader .MenuDesktop a.MenuCuenta--desktop{margin-left:6px;margin-right:0}
+ .SiteHeader .MenuDesktop a[data-categoria="huevos"]{margin-inline-start:8px}
+ .MenuCuenta--desktop .MenuCuenta_Boton{padding-inline:8px}
+}
+
+/* A single flowing menu — the CTA is the last row, never a separate fixed panel. */
+@media(max-width:700px),(hover:none) and (pointer:coarse){
+ .SiteHeader .MenuMobile{display:flex;flex-direction:column;justify-content:flex-start;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+ .SiteHeader .MenuMobile_Titulo{width:100%;flex:none;margin:8px 0 14px;padding:0;border:0}
+ .SiteHeader .MenuMobile_Titulo svg{width:clamp(108px,34vw,190px);max-width:100%;height:auto}
+ .SiteHeader .MenuMobile_Categorias{display:flex;flex:1 0 auto;flex-direction:column;width:100%;min-height:0;padding:0;justify-content:flex-start;overflow:visible}
+ .SiteHeader .MenuMobile_Categorias>a:not(.MenuCuenta){flex:1 0 auto;min-height:60px}
+ .SiteHeader .MenuMobile_Numero{color:#8b0000}
+ .SiteHeader .MenuMobile_Nombre{color:#0a0c24}
+ .SiteHeader .MenuMobile_Categorias>a.MenuCuenta--mobile{
+  flex:0 0 auto;gap:8px;margin:clamp(10px,2.4dvh,24px) 0 0;
+  padding:clamp(14px,3.3dvh,32px) 16px calc(clamp(12px,2.5dvh,24px) + env(safe-area-inset-bottom,0px));border:0;
+ }
+ .MenuCuenta--mobile .MenuCuenta_Boton{font-size:1.05rem;line-height:1.05;min-height:44px;padding:5px 12px}
+ .MenuCuenta--mobile .MenuCuenta_Descripcion{font-size:1rem;line-height:1.15}
+}
+/* A landscape touch tablet retains the same integrated CTA. */
+@media(min-width:701px) and (min-height:681px) and (max-height:900px) and (hover:none) and (pointer:coarse){
+ .SiteHeader .MenuMobile_Titulo svg{width:clamp(110px,17dvh,155px)}
+ .SiteHeader .MenuMobile_Categorias>a.MenuCuenta--mobile{margin-top:12px;padding:18px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+}
+/* Preserve the same design on shorter portrait screens by tightening its rhythm. */
+@media(max-height:680px) and (max-width:700px),(max-height:680px) and (hover:none) and (pointer:coarse){
+ .SiteHeader .MenuMobile_Titulo{margin:5px 0 9px}
+ .SiteHeader .MenuMobile_Titulo svg{width:clamp(82px,18dvh,115px)}
+ .SiteHeader .MenuMobile_Categorias>a:not(.MenuCuenta){min-height:clamp(44px,7.7dvh,52px);padding-block:4px}
+ .SiteHeader .MenuMobile_Numero,.SiteHeader .MenuMobile_Nombre{font-size:clamp(26px,7.8vw,36px);line-height:1}
+ .SiteHeader .MenuMobile_Categorias>a.MenuCuenta--mobile{margin-top:5px;padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px));gap:5px}
+ .MenuCuenta--mobile .MenuCuenta_Boton{min-height:38px}
+ .MenuCuenta--mobile .MenuCuenta_Descripcion{font-size:.92rem}
+}
+@media(max-height:600px) and (max-width:700px),(max-height:600px) and (hover:none) and (pointer:coarse){
+ .SiteHeader .MenuMobile_Titulo{margin:4px 0 8px}
+ .SiteHeader .MenuMobile_Titulo svg{width:clamp(72px,13.5dvh,105px)}
+ .SiteHeader .MenuMobile_Categorias>a:not(.MenuCuenta){min-height:44px}
+ .SiteHeader .MenuMobile_Categorias>a.MenuCuenta--mobile{padding-top:7px;padding-bottom:calc(7px + env(safe-area-inset-bottom,0px));gap:4px;margin-top:4px}
+ .MenuCuenta--mobile .MenuCuenta_Boton{min-height:36px}
+}
+@media(prefers-reduced-motion:reduce){.SiteHeader a.MenuCuenta .MenuCuenta_Boton{transition:none}}

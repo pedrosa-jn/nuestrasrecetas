@@ -1237,6 +1237,33 @@ const RECETAS = [
     "tiempoNota": "Preparación activa estimada: 35 minutos. Incluye las tareas que requieren intervención; no incluye remojo, maceración, enfriado, reposo ni cocción sin atención continua. Picar cebolla, atender relleno, preparar y secar pasta y rellenar manualmente."
   },
   {
+    "id": "champinones-al-ajillo-con-huevo",
+    "categoria": "huevos",
+    "titulo": "Champiñones al Ajillo con Huevo",
+    "autor": "",
+    "tiempo": "25 min",
+    "dificultad": "Fácil",
+    "imagen": "",
+    "raciones": 2,
+    "ingredientes": [
+      "1 bandeja o caja de champiñones",
+      "5 o 6 dientes de ajo",
+      "2 huevos (1 por persona)",
+      "Un chorreón de vino blanco",
+      "Aceite de oliva",
+      "Sal al gusto",
+      "Perejil picado o una guindilla (opcional)"
+    ],
+    "pasos": [
+      "Dorar los ajos: corta los dientes de ajo en láminas y fríelos en una sartén con un poco de aceite hasta que empiecen a tomar color. Retíralos y resérvalos para que no se quemen.",
+      "Cocinar los champiñones: en esa misma sartén (con el aceite aromatizado), incorpora los champiñones limpios y laminados. Saltéalos a fuego medio-alto durante unos 10 minutos.",
+      "Añadir el vino y los ajos: vierte un chorreón de vino, vuelve a incorporar los ajos dorados que habías reservado y deja que reduzca todo junto durante 6 o 7 minutos. Pon a punto de sal.",
+      "Cuajar los huevos: casca los huevos directamente sobre los champiñones y deja que se cocinen hasta que cuajen a tu gusto.",
+      "Servir: puedes servirlos en raciones individuales dejando cada huevo entero encima, o bien revolverlo todo en la sartén antes de emplatar."
+    ],
+    "tiempoNota": "Preparación activa estimada: 25 minutos. Laminar los ajos y los champiñones, dorar los ajos, saltear los champiñones, incorporar el vino y cuajar los huevos."
+  },
+  {
     "id": "tortilla-francesa",
     "categoria": "huevos",
     "titulo": "Tortilla Francesa",
