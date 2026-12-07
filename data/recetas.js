@@ -847,6 +847,39 @@ const RECETAS = [
     "tiempoNota": "Preparación activa estimada: 40 minutos. Incluye las tareas que requieren intervención; no incluye remojo, maceración, enfriado, reposo ni cocción sin atención continua. Picar y sofreír verduras, majar ajo, dorar pollo y trasladar a olla y paellera; acabado."
   },
   {
+    "id": "fideua-de-la-abuela-cheli",
+    "categoria": "guisos",
+    "titulo": "Fideuá",
+    "autor": "Abuela Cheli",
+    "tiempo": "40 min",
+    "dificultad": "Media",
+    "imagen": "Recetas_IMG/Guisos_Fideua_Cheli.jpg",
+    "raciones": "3–4",
+    "ingredientes": [
+      "Fideos de fideuá (n.º 2 o n.º 3)",
+      "Gambas",
+      "Almejas",
+      "Tomate (rallado o troceado en el sofrito)",
+      "2 pimientos",
+      "½ cebolla",
+      "2 dientes de ajo",
+      "Vino blanco",
+      "1 cucharadita de pimentón",
+      "Azafrán",
+      "Aceite de oliva",
+      "Sal"
+    ],
+    "pasos": [
+      "Preparar el caldo: cuece las gambas y las almejas en agua durante unos 10 minutos. Sácalas, escúrrelas y reserva el agua de la cocción (será tu caldo).",
+      "Hacer el sofrito: en una sartén o paellera con aceite, dora un diente de ajo, la cebolla y los pimientos bien troceaditos. Añade el tomate cuando la verdura esté pochada.",
+      "Añadir vino y marisco: cuando el sofrito esté dorado, incorpora un buen chorreón de vino blanco y una cucharadita de pimentón. Deja que reduzca un poco y añade las gambas y las almejas que habías reservado.",
+      "Preparar el majado: en un mortero, machaca el diente de ajo crudo junto con el ajo que habías dorado antes. Añade un chorrito de agua para diluirlo, viértelo en el sofrito e incorpora el azafrán.",
+      "Cocer los fideos: cuando vuelva a reducir, vierte el agua de cocer las gambas y las almejas. Rectifica de sal y añade los fideos.",
+      "Servir: cocina hasta que los fideos estén al dente, retira del fuego y sirve al momento."
+    ],
+    "tiempoNota": "Preparación activa estimada: 40 minutos. Preparar el caldo, cortar verduras, elaborar el sofrito y el majado, e incorporar y cocer los fideos."
+  },
+  {
     "id": "arroz-blanco",
     "categoria": "guisos",
     "titulo": "Arroz Blanco",
@@ -1129,39 +1162,6 @@ const RECETAS = [
       "Se mete en la nevera y se deja enfriar."
     ],
     "tiempoNota": "Preparación activa estimada: 15 minutos. Incluye las tareas que requieren intervención; no incluye remojo, maceración, enfriado, reposo ni cocción sin atención continua. Preparar y escurrir pasta, reunir gambas ya cocidas, maíz y mayonesa, mezclar."
-  },
-  {
-    "id": "fideua-de-la-abuela-cheli",
-    "categoria": "pasta",
-    "titulo": "Fideuá",
-    "autor": "Abuela Cheli",
-    "tiempo": "40 min",
-    "dificultad": "Media",
-    "imagen": "Recetas_IMG/Guisos_Fideua_Cheli.jpg",
-    "raciones": "3–4",
-    "ingredientes": [
-      "Fideos de fideuá (n.º 2 o n.º 3)",
-      "Gambas",
-      "Almejas",
-      "Tomate (rallado o troceado en el sofrito)",
-      "2 pimientos",
-      "½ cebolla",
-      "2 dientes de ajo",
-      "Vino blanco",
-      "1 cucharadita de pimentón",
-      "Azafrán",
-      "Aceite de oliva",
-      "Sal"
-    ],
-    "pasos": [
-      "Preparar el caldo: cuece las gambas y las almejas en agua durante unos 10 minutos. Sácalas, escúrrelas y reserva el agua de la cocción (será tu caldo).",
-      "Hacer el sofrito: en una sartén o paellera con aceite, dora un diente de ajo, la cebolla y los pimientos bien troceaditos. Añade el tomate cuando la verdura esté pochada.",
-      "Añadir vino y marisco: cuando el sofrito esté dorado, incorpora un buen chorreón de vino blanco y una cucharadita de pimentón. Deja que reduzca un poco y añade las gambas y las almejas que habías reservado.",
-      "Preparar el majado: en un mortero, machaca el diente de ajo crudo junto con el ajo que habías dorado antes. Añade un chorrito de agua para diluirlo, viértelo en el sofrito e incorpora el azafrán.",
-      "Cocer los fideos: cuando vuelva a reducir, vierte el agua de cocer las gambas y las almejas. Rectifica de sal y añade los fideos.",
-      "Servir: cocina hasta que los fideos estén al dente, retira del fuego y sirve al momento."
-    ],
-    "tiempoNota": "Preparación activa estimada: 40 minutos. Preparar el caldo, cortar verduras, elaborar el sofrito y el majado, e incorporar y cocer los fideos."
   },
   {
     "id": "fideos-amarillos",
