@@ -666,6 +666,7 @@ function iniciarModal(recetas, categoriaId, rejilla) {
 		// Preparación activa estimada: excluye esperas y cocción sin intervención.
 		const metadatos = [receta.tiempo || 'Por estimar', receta.dificultad || 'Por valorar'];
 		if (Number.isInteger(receta.raciones) && receta.raciones > 0) metadatos.push(`${receta.raciones} ${receta.raciones === 1 ? 'persona' : 'personas'}`);
+		else if (typeof receta.raciones === 'string' && /^\d+–\d+$/.test(receta.raciones)) metadatos.push(`${receta.raciones} personas`);
 		datos.replaceChildren(...metadatos.map((valor, indice) => {
 			const etiqueta = document.createElement('span');
 			etiqueta.textContent = valor.toLocaleUpperCase('es');
