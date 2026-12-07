@@ -18,7 +18,7 @@ body>.SiteFooter>.FooterInvitation{grid-column:3;grid-row:1;width:clamp(112px,ca
 .FooterInvitation svg{display:block;width:100%;height:auto;overflow:visible}
 .FooterInvitation a:focus-visible{outline:2px solid #8b0000;outline-offset:8px}
 body>.SiteFooter>.FooterLandscape{grid-column:2/4;grid-row:2;width:clamp(240px,calc(13.303vw + 254.1px),484px);max-width:95vw;margin-top:calc(-1 * clamp(88px,calc(3.513vw + 74.3px),135px));pointer-events:none}
-body>.SiteFooter .FooterLandscape img{filter:url(#FooterHouseInk);display:block;position:static;width:100%;height:auto;max-width:100%;max-height:none;aspect-ratio:1100/724;object-fit:contain;margin:0;padding:0;transform:none;translate:none;mix-blend-mode:darken;mask-image:linear-gradient(to bottom,transparent,#000 35%)}
+body>.SiteFooter .FooterLandscape img{display:block;position:static;width:100%;height:auto;max-width:100%;max-height:none;aspect-ratio:1100/724;object-fit:contain;margin:0;padding:0;transform:none;translate:none;mix-blend-mode:darken;mask-image:linear-gradient(to bottom,transparent,#000 35%)}
 body>.SiteFooter>.FooterCopyright{grid-column:1/-1;grid-row:3;display:flex;justify-content:center;align-items:center;width:100%;min-height:calc(clamp(52px,calc(62.33px - .598vw),60px) + env(safe-area-inset-bottom,0px));margin-top:clamp(-24px,calc(3.363vw - 37.12px),21px);padding:14px 24px calc(14px + env(safe-area-inset-bottom,0px));color:#8b0000;font:400 clamp(13px,calc(.075vw + 12.7px),14px)/1.3 'Barlow Condensed',sans-serif;text-align:center}
 @media(max-width:700px){body>.SiteFooter>.FooterBrand{max-width:59vw}body>.SiteFooter>.FooterCopyright{padding-inline:60px}}
 @media(max-width:360px){body>.SiteFooter>.FooterBrand{width:210px}body>.SiteFooter>.FooterInvitation{width:100px}}
