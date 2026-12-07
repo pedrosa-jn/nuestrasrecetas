@@ -1137,7 +1137,7 @@ const RECETAS = [
     "autor": "Abuela Cheli",
     "tiempo": "40 min",
     "dificultad": "Media",
-    "imagen": "",
+    "imagen": "Recetas_IMG/Guisos_Fideua_Cheli.jpg",
     "raciones": "3–4",
     "ingredientes": [
       "Fideos de fideuá (n.º 2 o n.º 3)",
