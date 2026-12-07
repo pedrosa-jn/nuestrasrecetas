@@ -1,0 +1,96 @@
+/* Recipe actions and cooking marks — preserve the original modal shell. */
+#ModalReceta .CocinaAction {
+  position:absolute; top:50%; transform:translateY(-50%);
+  width:44px; height:44px; padding:0; margin:0; display:grid; place-items:center;
+  border:0; background:transparent; color:#8b0000; border-radius:7px;
+  cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation;
+}
+#ModalReceta .CocinaBookmark { left:15px; }
+#ModalReceta .CocinaShare { left:67px; }
+#ModalReceta .CocinaReport { right:56px; }
+.CocinaAction svg { display:block; width:24px; height:24px; overflow:visible; }
+.CocinaBookmark svg { width:36px; height:36px; }
+.CocinaBookmark path { stroke:currentColor; stroke-width:2; stroke-linejoin:round; stroke-linecap:round; }
+.CocinaAction:focus-visible { outline:1px solid currentColor; outline-offset:2px; }
+.CocinaAction:not(.CocinaBookmark) svg { transition:transform 200ms cubic-bezier(.22,.61,.36,1); }
+@media(hover:hover) and (pointer:fine) {
+ .CocinaAction:not(.CocinaBookmark):is(:hover,:focus-visible) svg { transform:scale(1.09); }
+}
+.CocinaAction:not(.CocinaBookmark):active svg { transform:scale(.94); }
+.CocinaShareStatus {
+  position:absolute; z-index:7; top:calc(100% + 8px); left:15px; max-width:calc(100% - 30px);
+  display:block; padding:7px 13px; margin:0; border:1px solid #8b0000; border-radius:100px;
+  background:#f5f5f0; color:#8b0000; font:600 .9rem/1.2 "Barlow Condensed",sans-serif;
+  opacity:0; transform:translateY(-4px); pointer-events:none;
+  transition:opacity 160ms ease,transform 180ms ease-out;
+}
+.CocinaShareStatus.is-visible { opacity:1; transform:translateY(0); }
+#ModalReceta #ModalIng,#ModalReceta #ModalPasos { list-style:none; }
+#ModalReceta #ModalIng>li,#ModalReceta #ModalPasos>li { position:relative;min-width:0; }
+#ModalReceta #ModalIng>li:not(.ModalReceta_Pendiente),#ModalReceta #ModalPasos>li:not(.ModalReceta_Pendiente) { padding:0; }
+#ModalReceta .CocinaFila {
+ -webkit-appearance:none; appearance:none; border:0; border-radius:0;
+ background:transparent; color:inherit; font:inherit; line-height:inherit;
+ text-transform:inherit; text-align:left; cursor:pointer; padding:0; margin:0;
+ width:100%; min-width:0; display:grid; grid-template-columns:21px minmax(0,1fr);
+ align-items:start; gap:7px; position:relative; -webkit-tap-highlight-color:transparent;
+}
+#ModalReceta .CocinaFila:focus-visible { outline:1px dashed currentColor; outline-offset:3px; }
+#ModalReceta .CocinaTexto { min-width:0; overflow-wrap:anywhere; }
+#ModalReceta #ModalIng .CocinaFila { grid-template-columns:13px minmax(0,1fr);gap:6px; }
+#ModalReceta .CocinaCirculo {
+ width:9px;height:9px;align-self:start;justify-self:center;margin-top:max(0px,calc((1lh - 9px)/2));
+ display:block;overflow:visible;flex-shrink:0;
+}
+.CocinaCirculo circle { stroke:currentColor;stroke-width:9;fill:none; }
+.CocinaCirculo path {
+ fill:none;stroke:currentColor;stroke-width:15;stroke-linecap:round;stroke-linejoin:round;
+ stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 320ms linear;
+}
+.CocinaFila[aria-pressed="true"] .CocinaCirculo path { stroke-dashoffset:0; }
+#ModalReceta .CocinaNumero { font-size:.9em;font-weight:400;line-height:inherit;align-self:start;font-variant-numeric:tabular-nums; }
+#ModalReceta #ModalPasos .CocinaFila[aria-pressed="true"] .CocinaTexto { color:#dfc5bf; }
+.CocinaTachado { overflow:visible;position:absolute;inset:0;width:100%;height:100%;pointer-events:none; }
+.CocinaTachado path { stroke:#f5f5f0;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:0; }
+.CocinaTachado.is-drawing path { animation:cocinaTinta var(--draw-duration,245ms) linear var(--draw-delay,0ms) both; }
+@keyframes cocinaTinta { from { stroke-dashoffset:1; } to { stroke-dashoffset:0; } }
+@keyframes cocinaBorraTinta { from { stroke-dashoffset:0; } to { stroke-dashoffset:1; } }
+.CocinaTachado.is-erasing path { animation:cocinaBorraTinta 145ms ease-in both; }
+@media(min-width:701px){
+ #ModalReceta #ModalIng,#ModalReceta #ModalPasos { padding-inline-start:17px; }
+ #ModalReceta #ModalIng.ModalReceta_Ingredientes--compactos .CocinaFila { grid-template-columns:12px minmax(0,1fr);gap:5px; }
+ #ModalReceta #ModalIng.ModalReceta_Ingredientes--compactos .CocinaCirculo { width:8px;height:8px;margin-top:max(0px,calc((1lh - 8px)/2)); }
+}
+@media(max-width:700px){
+ #ModalReceta .CocinaBookmark { left:max(10px,env(safe-area-inset-left,0px)); }
+ #ModalReceta .CocinaShare { left:calc(max(10px,env(safe-area-inset-left,0px)) + 49px); }
+ #ModalReceta .CocinaReport { right:calc(max(10px,env(safe-area-inset-right,0px)) + 49px); }
+ #ModalReceta #ModalIng,#ModalReceta #ModalPasos { padding-inline-start:max(20px,env(safe-area-inset-left,0px)); }
+ #ModalReceta .CocinaFila { grid-template-columns:25px minmax(0,1fr);gap:10px; }
+ #ModalReceta #ModalIng .CocinaFila { grid-template-columns:15px minmax(0,1fr);gap:7px; }
+ #ModalReceta .CocinaCirculo { width:10px;height:10px;margin-top:max(0px,calc((1lh - 10px)/2)); }
+ #ModalReceta #ModalPasos .CocinaFila { grid-template-columns:24px minmax(0,1fr);gap:5px; }
+}
+@media(prefers-reduced-motion:reduce){
+ .CocinaCirculo path,.CocinaAction svg,.CocinaShareStatus { transition:none; }
+ .CocinaTachado.is-drawing path,.CocinaTachado.is-erasing path { animation:none; }
+}
+
+/* The photograph owns the three recipe actions. Keep them above the zoom hit area. */
+#ModalReceta .ModalReceta_Imagen { --cocina-ink:#f5f5f0; --cocina-paper:#8b0000; }
+#ModalReceta .ModalReceta_Imagen .CocinaAction {
+ color:#f5f5f0; z-index:2; transform:none; inset:auto;
+}
+#ModalReceta .ModalReceta_Imagen .CocinaAction svg { width:22px; height:22px; }
+#ModalReceta .ModalReceta_Imagen .CocinaBookmark svg { width:33px; height:33px; }
+#ModalReceta .ModalReceta_Imagen .CocinaAction path { stroke-width:1.65; }
+#ModalReceta .ModalReceta_Imagen .CocinaBookmark { top:6px; left:6px; }
+#ModalReceta .ModalReceta_Imagen .CocinaShare { bottom:6px; right:50px; }
+#ModalReceta .ModalReceta_Imagen .CocinaReport { bottom:6px; right:6px; }
+#ModalReceta .ModalReceta_Imagen .CocinaShare svg { translate:6px 0; }
+#ModalReceta .ModalReceta_Imagen .CocinaShareStatus { top:auto;bottom:58px;left:auto;right:6px; }
+@media(max-width:700px) {
+ #ModalReceta .ModalReceta_Imagen .CocinaBookmark { top:4px;left:4px; }
+ #ModalReceta .ModalReceta_Imagen .CocinaShare { bottom:4px;right:48px; }
+ #ModalReceta .ModalReceta_Imagen .CocinaReport { bottom:4px;right:4px; }
+}

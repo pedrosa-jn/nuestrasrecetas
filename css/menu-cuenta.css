@@ -97,3 +97,16 @@
 /* Para picar: extend the existing brush mark and level its upward slope. */
 .SiteHeader .MenuDesktop a[data-categoria="otros"] .NavStroke{left:-5%;width:110%;height:7px;transform:rotate(2deg);transform-origin:center}
 .SiteHeader .MenuDesktop a[data-categoria="otros"] .NavStroke{left:0;width:100%;height:7px;transform:none;background-image:url('../images/navbar/stroke-0.svg?v=burgundy-20261118')}
+
+
+/* Only the current category has a black brush mark; hover stays burgundy. */
+.SiteHeader .MenuDesktop a[data-categoria]:is(.activo,[aria-current="page"]) .NavStroke{
+ background-image:none;background-color:#0a0c24;
+ -webkit-mask-image:var(--stroke);mask-image:var(--stroke);
+ -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+ -webkit-mask-size:100% 100%;mask-size:100% 100%;mask-mode:alpha;
+}
+.SiteHeader .MenuDesktop a[data-categoria="otros"]:is(.activo,[aria-current="page"]) .NavStroke{
+ -webkit-mask-image:url('../images/navbar/stroke-0.svg?v=burgundy-20261118');
+ mask-image:url('../images/navbar/stroke-0.svg?v=burgundy-20261118');
+}

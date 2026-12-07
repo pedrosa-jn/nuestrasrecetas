@@ -680,6 +680,7 @@ function iniciarModal(recetas, categoriaId, rejilla) {
 		crearElementoLista(listaIngredientes, ingredientesReceta, 'Información pendiente.');
 		listaIngredientes.classList.toggle('ModalReceta_Ingredientes--compactos', ingredientesReceta.length >= 11);
 		crearElementoLista(listaPasos, pasosReceta, 'Información pendiente.');
+		window.RecetarioCocina?.prepare(receta.id);
 		modal.classList.remove('is-closing');
 		modal.classList.add('activo');
 		modal.setAttribute('aria-hidden', 'false');
