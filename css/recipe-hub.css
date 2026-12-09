@@ -1,0 +1,106 @@
+/* Local test: edge-to-edge navigation bar and full-height menu. */
+.RecipeHub,.RecipeHub_Shade{display:none}
+@media(min-width:701px){.MobileTools[data-hub-only]{display:none!important}}
+@media(max-width:700px){
+ html.has-recipe-hub body>header{justify-content:center}
+ html.has-recipe-hub body>header>a{margin-inline:0;display:grid;place-items:center}
+ html.has-recipe-hub body>header>a>img{margin:0}
+ html.has-recipe-hub .SiteHeader>.MenuToggle,html.has-recipe-hub .SiteHeader>.MenuMobile,html.has-recipe-hub .SiteHeader>.MenuDesktop{display:none!important}
+ html.has-recipe-hub .MobileTools,html.has-recipe-hub .MobileTools_SafeArea{display:none!important}
+ html.has-recipe-hub #Categorias,html.has-recipe-hub #Recetas{scroll-margin-top:64px}
+ html.has-recipe-hub .ScrollCueMouse{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+ html.has-recipe-hub body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+ html.has-recipe-hub.hub-menu-open{overflow:hidden;overscroll-behavior:none}
+ .RecipeHub{
+  --hub-paper:#f5f5f0;--hub-ink:#8b0000;--hub-dark:#0a0c24;
+  --hub-height:calc(64px + env(safe-area-inset-bottom,0px));
+  display:grid;justify-items:center;position:fixed;z-index:920;
+  inset-inline:0;bottom:0;
+  width:100%;pointer-events:none;
+  color:var(--hub-ink);font-family:"Barlow Condensed",sans-serif;
+  transition:opacity 180ms ease,transform 250ms ease;
+ }
+ .RecipeHub_Shade{display:block;position:fixed;inset:63px 0 0;z-index:919;background:transparent;opacity:0;visibility:hidden;pointer-events:none;transition:opacity 220ms ease,visibility 0s 220ms}
+ .RecipeHub_Shade.is-open{opacity:1;visibility:visible;pointer-events:auto;transition-delay:0s}
+ .RecipeHub_Dock{
+  position:relative;z-index:2;isolation:isolate;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  align-items:center;justify-items:center;gap:0;padding:6px max(10px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px));
+  width:100%;height:var(--hub-height);border:0;border-top:1px solid var(--hub-dark);border-radius:0;background:var(--hub-paper);pointer-events:auto;
+ }
+ .RecipeHub.is-open .RecipeHub_Dock{border-top-color:rgb(139 0 0/.38)}
+ .RecipeHub_Dock button{
+  display:flex;align-items:center;justify-content:center;gap:9px;min-width:48px;width:min(96px,100%);height:48px;
+  padding:0;border:0;border-radius:25px;background:transparent;color:var(--hub-ink);
+  touch-action:manipulation;cursor:pointer;font:700 18px/1 "Barlow Condensed",sans-serif
+ }
+ .RecipeHub_Dock button:active{transform:scale(.94)}
+ .RecipeHub_Dock button:focus-visible,.RecipeHub_Menu a:focus-visible{outline:2px solid var(--hub-ink);outline-offset:2px}
+ .RecipeHub_Dock button svg{display:block;width:23px;height:23px;flex:none;overflow:visible}
+ .RecipeHub_Dock [data-search-open] svg{stroke-width:2}
+ .RecipeHub_Dock .MobileTools_Label{display:none}
+ .RecipeHub_Dock .MobileTools_Grid rect{transition:x 360ms cubic-bezier(.2,.8,.2,1),width 360ms cubic-bezier(.2,.8,.2,1),opacity 220ms ease}
+ /* The original animated hamburger: no pill and no text in its open state. */
+ .RecipeHub_Dock [data-hub-menu] svg{width:32px;height:32px;transition:transform 600ms cubic-bezier(.4,0,.2,1)}
+ .RecipeHub_Dock [data-hub-menu] .ml{fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+ .RecipeHub_Dock [data-hub-menu] .ml-a{stroke-dasharray:12 63;stroke-dashoffset:0;transition:stroke-dasharray 600ms cubic-bezier(.4,0,.2,1),stroke-dashoffset 600ms cubic-bezier(.4,0,.2,1)}
+ .RecipeHub_Dock [data-hub-menu][aria-expanded="true"] svg{transform:rotate(-45deg)}
+ .RecipeHub_Dock [data-hub-menu][aria-expanded="true"] .ml-a{stroke-dasharray:20 300;stroke-dashoffset:-32.42}
+ .RecipeHub_Menu{
+  width:100%;height:calc(100dvh - 63px - var(--hub-height));max-height:calc(100dvh - 63px - var(--hub-height));
+  display:flex;flex-direction:column;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;
+  padding:0;background:var(--hub-paper);border:0;border-radius:0;position:absolute;bottom:var(--hub-height);left:0;
+  pointer-events:none;visibility:hidden;opacity:1;transform:translate3d(0,100%,0);clip-path:inset(100% 0 0 0);transform-origin:center bottom;
+  transition:transform 620ms cubic-bezier(.42,0,.24,1),clip-path 620ms cubic-bezier(.42,0,.24,1),visibility 0s 620ms;
+ }
+ .RecipeHub.is-open .RecipeHub_Menu{pointer-events:auto;visibility:visible;transform:none;clip-path:inset(0);transition:transform 420ms cubic-bezier(.22,.70,.35,1),clip-path 420ms cubic-bezier(.22,.70,.35,1),visibility 0s}
+ .RecipeHub_Title{display:grid;place-items:center;flex:none;padding:8px 0 14px}
+ .RecipeHub_Title svg{display:block;width:clamp(108px,34vw,190px);height:auto;overflow:visible}
+ .RecipeHub_Title [data-reveal-word]{transform-box:fill-box;transform-origin:center}
+ .RecipeHub.is-open .RecipeHub_Title [data-reveal-word]{animation:hub-title-pulse .36s calc(.42s + var(--word)*.075s) both}
+ @keyframes hub-title-pulse{0%,100%{transform:scale(1)}55%{transform:scale(1.065)}}
+ .RecipeHub_Menu .HubCategories{display:flex;flex:1 0 auto;flex-direction:column;gap:0}
+ .HubCategories a{display:grid;flex:1 0 auto;grid-template-columns:2ch 1fr;align-items:center;gap:14px;min-height:60px;padding:8px 9.2%;
+  border-top:1px solid rgb(139 0 0/.3);color:var(--hub-dark);text-decoration:none;font:900 clamp(30px,9.2vw,46px)/1 "Barlow Condensed",sans-serif;text-transform:uppercase}
+ .HubCategories .HubNum{color:var(--hub-ink);font:inherit;font-variant-numeric:tabular-nums}
+ .HubCategories a[aria-current="page"] .HubName{color:var(--hub-ink)}
+ .HubCategories a svg{display:none}
+ .HubAdd{display:grid;flex:none;justify-items:center;gap:8px;text-align:center;padding:clamp(12px,2.5dvh,24px) 16px;border:0;
+  background-image:linear-gradient(to right,rgb(139 0 0/.12) 1px,transparent 1px),linear-gradient(to bottom,rgb(139 0 0/.12) 1px,transparent 1px);background-size:21px 21px;background-position:center bottom}
+ .HubAdd strong{display:grid;place-items:center;min-height:44px;padding-inline:22px;border:1px solid var(--hub-paper);color:var(--hub-paper);background:var(--hub-ink);border-radius:22px;font:700 17px/1 "Barlow Condensed",sans-serif;text-transform:uppercase}
+ .HubAdd small{font:400 16px/1.15 "Barlow Condensed",sans-serif;color:var(--hub-ink)}
+ body.MobileSearch-open .RecipeHub,body:has(.Contribute[open]) .RecipeHub,body.IntroPortada-activa .RecipeHub{visibility:hidden;opacity:0;pointer-events:none}
+ body.MobileSearch-open .RecipeHub_Dock,body.ModalReceta-open .RecipeHub_Dock,body:has(.Contribute[open]) .RecipeHub_Dock,body.IntroPortada-activa .RecipeHub_Dock{pointer-events:none}
+ @media(max-height:700px){.RecipeHub_Title{padding:5px 0 9px}.RecipeHub_Title svg{width:clamp(76px,17dvh,115px)}.HubCategories a{min-height:44px;padding-block:4px;font-size:clamp(26px,7.8vw,36px)}.HubAdd{padding:9px 16px;gap:5px}.HubAdd small{font-size:14px}}
+ @media(prefers-reduced-motion:reduce){.RecipeHub,.RecipeHub *,.RecipeHub_Shade{transition:none!important;animation:none!important}}
+}
+
+/* Cards that were already on screen do not replay their entrance animation. */
+.Recetas--revelado-listo > a.is-grid-revealed{opacity:1;clip-path:none;animation:none}
+
+/* Keep the notebook hero behind the grid fully covered throughout the change. */
+.Recetas.is-switching-grid{background:#f5f5f0;isolation:isolate}
+.Recetas.is-switching-grid > a{position:relative;background:#f5f5f0}
+
+/* Favorite ribbon belongs to the cream title row, not the photograph. */
+.Recetas > a .TarjetaFavorita{display:none;color:#8b0000;width:13px;height:19.5px;margin-top:2px;flex:none}
+.Recetas > a.is-favorite .Tarjeta_TXT{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;align-content:start;column-gap:7px}
+.Recetas > a.is-favorite .TarjetaTitle{min-width:0}
+.Recetas > a.is-favorite .TarjetaFavorita{display:block}
+.TarjetaFavorita svg{display:block;width:100%;height:100%;fill:currentColor}
+@media(min-width:701px){.Recetas > a .TarjetaFavorita{width:15px;height:22.5px}}
+@media(max-width:700px){.Recetas.Recetas--una-columna > a .TarjetaFavorita{width:16px;height:24px}}
+
+/* Mobile recipe sheets are fully opaque; the hub remains stationary behind them. */
+@media(max-width:700px){
+ .ModalReceta{z-index:1000;opacity:1;visibility:hidden;transition:none;overflow:hidden;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
+ /* Fade only the dimming layer, never the recipe sheet or the dock. */
+ .ModalReceta::before{content:"";position:absolute;inset:0;z-index:0;background:rgba(10,12,36,.62);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity 600ms cubic-bezier(.4,0,.2,1)}
+ .ModalReceta.activo::before{opacity:1;transition-duration:700ms;transition-timing-function:cubic-bezier(.2,.72,.25,1)}
+ .ModalReceta.activo.is-closing::before{opacity:0;transition-duration:600ms;transition-timing-function:cubic-bezier(.4,0,.2,1)}
+ .ModalReceta.activo,.ModalReceta.activo.is-closing{opacity:1;visibility:visible;transition:none}
+ .ModalReceta .ModalReceta_Contenedor{position:relative;z-index:1;opacity:1}
+ body.ModalReceta-open .RecipeHub{opacity:1;visibility:visible;pointer-events:none}
+ body.ModalReceta-open .RecipeHub_Dock{pointer-events:none}
+}
+
+@media(max-width:700px) and (prefers-reduced-motion:reduce){.ModalReceta::before{transition:none!important}}

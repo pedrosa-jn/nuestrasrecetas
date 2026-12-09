@@ -3,7 +3,7 @@
  const grid = document.getElementById('Recetas');
  const tools = document.getElementById('MobileTools');
  const dialog = document.getElementById('MobileSearch');
- if (!grid || !tools || !dialog || !grid.dataset.categoria) return;
+ if (!tools || !dialog) return;
  const mobile = matchMedia('(max-width:700px)');
  const reduced = matchMedia('(prefers-reduced-motion:reduce)');
  const layoutButton = tools.querySelector('[data-layout-toggle]');
@@ -16,7 +16,6 @@
  plus.innerHTML='<path d="m6 6 12 12M18 6 6 18"/>';
  const rects=[...layoutButton.querySelectorAll('rect')];
 
- let layoutRevision = 0;
  const expandTools = expanded => {
   tools.classList.toggle('is-expanded', expanded);
   if (!expanded && options.contains(document.activeElement)) toggleButton.focus({preventScroll:true});
@@ -147,12 +146,13 @@
  const clear = dialog.querySelector('[data-search-clear]');
  const closeButton = dialog.querySelector('[data-search-close]');
  const field = dialog.querySelector('form');
- let columns = 1, moving = [], shellAnimation = null, contentAnimation = null;
+ let columns = 1, shellAnimation = null, contentAnimation = null;
  let openingDetails = [];
  let closing = false, lock = null, resultsAnimation = null, resultsVisible = false;
  const normalize = value => String(value || '').toLocaleLowerCase('es').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
  const catalog = RECETAS.map(r => ({...r, match:normalize([r.titulo,r.autor].filter(Boolean).join(' '))}));
  const setColumns = value => {
+  if (!grid) return;
   columns = value;
   grid.classList.toggle('Recetas--una-columna', columns === 1);
   layoutButton.classList.toggle('is-one-column', columns === 1);
@@ -162,35 +162,81 @@
  };
  try { const saved = localStorage.getItem('recetas-columnas-v2'); if (saved === '1' || saved === '2') columns = Number(saved); } catch {}
  setColumns(columns);
- layoutButton.addEventListener('click', () => {
-  if (!mobile.matches) return;
-  const revision = ++layoutRevision;
-  moving.forEach(a => a.cancel());
-  const cards = [...grid.querySelectorAll(':scope > a')];
-  const before = new Map(cards.map(el => [el, el.getBoundingClientRect()]));
-  const headerBottom = document.querySelector('.SiteHeader')?.getBoundingClientRect().bottom || 0;
-  const anchor = cards.find(el => before.get(el).bottom > headerBottom);
-  const anchorTop = anchor && before.get(anchor).top;
-  grid.classList.add('is-switching-grid');
-  setColumns(columns === 2 ? 1 : 2);
-  if (anchor) {
-   const behavior = document.documentElement.style.scrollBehavior;
-   document.documentElement.style.scrollBehavior = 'auto';
-   window.scrollBy(0, anchor.getBoundingClientRect().top - anchorTop);
-   document.documentElement.style.scrollBehavior = behavior;
+ if (!grid) { layoutButton.removeAttribute("aria-pressed"); layoutButton.setAttribute("aria-label","Ver categorías"); layoutButton.removeAttribute("aria-controls"); }
+ // Switch the actual layout once, keeping the visible recipe anchored at the
+ // same reading position. One real card moves between its measured rectangles;
+ // no duplicate snapshots, opacity transition or replayed entrance animation.
+ let layoutChanging=false;
+ const viewportEdges=()=>({top:document.querySelector('.SiteHeader')?.getBoundingClientRect().bottom||0,bottom:document.querySelector('.RecipeHub_Dock')?.getBoundingClientRect().top||innerHeight});
+ layoutButton.addEventListener('click', async () => {
+  if (!mobile.matches || layoutChanging) return;
+  if (!grid) {
+   if (document.getElementById('Categorias')) document.getElementById('Categorias').scrollIntoView({behavior:reduced.matches?'instant':'smooth'});
+   else window.location.href='./index.html#Categorias';
+   return;
   }
-  const after = new Map(cards.map(el => [el, el.getBoundingClientRect()]));
-  moving = [];
-  for (const el of cards) {
-   const end = after.get(el), start = before.get(el);
-   if (end.bottom < 0 || end.top > innerHeight || !el.classList.contains('is-revealed')) continue;
-   if (!reduced.matches && el.animate) moving.push(el.animate([
-    {transform:`translate3d(${start.left-end.left}px,${start.top-end.top}px,0)`,clipPath:'inset(0 0 0 0 round 0px)'},
-    {transform:'translate3d(0,0,0)',clipPath:'inset(0 0 0 0 round 0px)'}
-   ],{duration:460,easing:'cubic-bezier(.22,1,.36,1)'}));
+  const cards=[...grid.querySelectorAll(':scope > a')];
+  const edges=viewportEdges();
+  const before=cards.map(el=>el.getBoundingClientRect());
+  const anchorIndex=before.findIndex(r=>r.bottom>edges.top && r.top<edges.bottom);
+  const anchor=cards[anchorIndex];
+  const old=before[anchorIndex];
+  const point=old?Math.max(edges.top,old.top):0;
+  const fraction=old?Math.max(0,Math.min(1,(point-old.top)/Math.max(1,old.height))):0;
+  const originalScroll=window.scrollY;
+  const target=columns===1?2:1;
+  const root=document.documentElement;
+  const previousBehavior=root.style.scrollBehavior;
+  const visible=(r)=>r.bottom>edges.top&&r.top<edges.bottom;
+  const reveal=(el)=>el.classList.add('is-revealed','is-grid-revealed');
+  cards.forEach((el,i)=>{if(visible(before[i]))reveal(el)});
+  let updated=false;
+  const applyLayout=()=>{
+   if(updated)return;updated=true;
+   root.style.scrollBehavior='auto';
+   grid.classList.add('is-switching-grid');
+   setColumns(target);
+   if(anchor){
+    const r=anchor.getBoundingClientRect();
+    window.scrollTo(0,window.scrollY+r.top+r.height*fraction-point);
+   }else window.scrollTo(0,originalScroll);
+   cards.forEach(el=>{if(visible(el.getBoundingClientRect()))reveal(el)});
+   root.style.scrollBehavior=previousBehavior;
+   try{localStorage.setItem('recetas-columnas-v2',String(columns));}catch{}
+  };
+  if(reduced.matches||!anchor){
+   applyLayout();grid.classList.remove('is-switching-grid');return;
   }
-  Promise.allSettled(moving.map(a=>a.finished)).then(()=>{if(revision===layoutRevision)grid.classList.remove('is-switching-grid');});
-  try { localStorage.setItem('recetas-columnas-v2',String(columns)); } catch {}
+  layoutChanging=true;
+  layoutButton.setAttribute('aria-busy','true');
+  let motions=[];
+  try{
+   grid.classList.add('is-switching-grid');
+   applyLayout();
+   // Interpolate the real cards directly between both layouts. Earlier
+   // recipes stay in front as the rows converge; there are no ghost layers.
+   const after=cards.map(el=>el.getBoundingClientRect());
+   const transform=(rect,end)=>`translate3d(${rect.left-end.left}px,${rect.top-end.top}px,0) scale(${rect.width/Math.max(1,end.width)},${rect.height/Math.max(1,end.height)})`;
+   for(let i=0;i<cards.length;i++){
+    const el=cards[i],start=before[i],end=after[i];
+    if(Math.max(start.bottom,end.bottom)<edges.top-innerHeight || Math.min(start.top,end.top)>edges.bottom+innerHeight)continue;
+    el.style.transformOrigin='0 0';
+    el.style.zIndex=String(cards.length-i);
+    motions.push(el.animate([
+     {transform:transform(start,end)},
+     {transform:'translate3d(0,0,0) scale(1,1)'}
+    ],{duration:490,easing:'cubic-bezier(.23,.75,.28,1)',fill:'both'}));
+   }
+   await Promise.allSettled(motions.map(a=>a.finished));
+  }catch{
+   applyLayout();
+  }finally{
+   motions.forEach(a=>a.cancel());
+   cards.forEach(el=>{el.style.removeProperty('transform-origin');el.style.removeProperty('z-index');if(visible(el.getBoundingClientRect()))reveal(el)});
+   grid.classList.remove('is-switching-grid');
+   root.style.scrollBehavior=previousBehavior;
+   layoutChanging=false;layoutButton.removeAttribute('aria-busy');
+  }
  });
  const lockBackground = () => {
   const properties = ['position','top','left','right','width'];
@@ -354,7 +400,7 @@
   unlockBackground();
   searchButton.setAttribute('aria-expanded','false');
   toggleButton.setAttribute('aria-expanded','false');
-  toggleButton.focus({preventScroll:true});
+  (mobile.matches?searchButton:toggleButton).focus({preventScroll:true});
   closing=false;
  };
  const update = () => {
@@ -395,7 +441,7 @@
   e.preventDefault();
   const {recipeId,category}=a.dataset,href=a.href;
   await close(false);
-  if(category===grid.dataset.categoria)grid.querySelector(`a[data-id="${CSS.escape(recipeId)}"]`)?.click();
+  if(grid && category===grid.dataset.categoria)grid.querySelector(`a[data-id="${CSS.escape(recipeId)}"]`)?.click();
   else window.location.href=href;
  });
  const adaptTools = () => {

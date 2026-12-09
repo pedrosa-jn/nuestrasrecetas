@@ -567,9 +567,16 @@ function renderizarRecetas() {
 	titulo.innerHTML = `<img class="CategoryTitleArtwork" width="${categoria.tituloAncho}" height="${categoria.tituloAlto}" src="./${textoSeguro(categoria.tituloSvg)}?v=titles-20261119" alt="" aria-hidden="true" fetchpriority="high">`;
 	const ordenRecetas = new Intl.Collator('es', { sensitivity: 'base', numeric: true });
 	const salsas = new Set(['mayonesa', 'tomate-frito', 'bechamel', 'salsa-cesar', 'salsa-de-vino']);
-	const recetas = RECETAS.filter(receta => receta.categoria === categoria.id)
-		.sort((a, b) => (categoria.id === 'otros' ? Number(salsas.has(a.id)) - Number(salsas.has(b.id)) : 0)
-			|| ordenRecetas.compare(a.titulo, b.titulo) || ordenRecetas.compare(a.autor || '', b.autor || ''));
+	// Favorites are local to this browser, and are pinned first on each visit.
+	const favoritasGuardadas = () => {
+		try { const datos=JSON.parse(localStorage.getItem('recetario-favoritas-v1')||'[]'); return new Set(Array.isArray(datos)?datos.filter(id=>typeof id==='string'):[]); }
+		catch { return new Set(); }
+	};
+	const favoritas = favoritasGuardadas();
+	const ordenar = (a, b, guardadas) => Number(guardadas.has(b.id))-Number(guardadas.has(a.id))
+		|| (categoria.id === 'otros' ? Number(salsas.has(a.id)) - Number(salsas.has(b.id)) : 0)
+		|| ordenRecetas.compare(a.titulo, b.titulo) || ordenRecetas.compare(a.autor || '', b.autor || '');
+	const recetas = RECETAS.filter(receta => receta.categoria === categoria.id).sort((a,b)=>ordenar(a,b,favoritas));
 	rejilla.dataset.categoria = categoria.id;
 	rejilla.classList.toggle('Recetas--compactas', recetas.length < 8);
 	if (!recetas.length) {
@@ -580,10 +587,10 @@ function renderizarRecetas() {
 	rejilla.innerHTML = recetas.map((receta, indice) => {
 		const foto = rutaImagen(receta.imagen || IMAGENES_RECETA[receta.id]);
 		return `
-		<a href="#${encodeURIComponent(receta.id)}" data-id="${textoSeguro(receta.id)}" aria-label="Ver receta: ${textoSeguro([receta.titulo, receta.autor].filter(Boolean).join(' '))}">
+		<a href="#${encodeURIComponent(receta.id)}" data-id="${textoSeguro(receta.id)}"${favoritas.has(receta.id)?' class="is-favorite"':''} aria-label="Ver receta: ${textoSeguro([receta.titulo, receta.autor].filter(Boolean).join(' '))}${favoritas.has(receta.id)?' · Favorita':''}">
 			<div class="Tarjeta">
 				<div class="bck-image${foto ? '' : ' bck-image--placeholder'}"${foto ? ` data-foto-receta="${textoSeguro(foto)}"` : ''} aria-hidden="true"></div>
-				<div class="Tarjeta_TXT"><div class="TarjetaTitle" style="--i:${(indice % 12) + 1}"><span class="TarjetaNombre${receta.tituloCorto ? ' TarjetaNombre--completo' : ''}">${textoSeguro(receta.titulo)}</span>${receta.tituloCorto ? `<span class="TarjetaNombre TarjetaNombre--corto">${textoSeguro(receta.tituloCorto)}</span>` : ''}${receta.autor ? ` <span class="TarjetaAutor">${textoSeguro(receta.autor)}</span>` : ''}</div></div>
+				<div class="Tarjeta_TXT"><div class="TarjetaTitle" style="--i:${(indice % 12) + 1}"><span class="TarjetaNombre${receta.tituloCorto ? ' TarjetaNombre--completo' : ''}">${textoSeguro(receta.titulo)}</span>${receta.tituloCorto ? `<span class="TarjetaNombre TarjetaNombre--corto">${textoSeguro(receta.tituloCorto)}</span>` : ''}${receta.autor ? ` <span class="TarjetaAutor">${textoSeguro(receta.autor)}</span>` : ''}</div><span class="TarjetaFavorita" aria-hidden="true"><svg viewBox="10 6 16 24" focusable="false"><path d="M26 6 L10 6 L10 18 C10 22.7 10 30 10 30 C10 30 18 23.5 18 23.5 C18 23.5 26 30 26 30 C26 30 26 22.7 26 18 L26 6 Z"/></svg></span></div>
 				<div class="TarjetaDescripcion" title="${textoSeguro(receta.tiempoNota || '')}">${textoSeguro([receta.tiempo || 'Por estimar', receta.dificultad || 'Por valorar'].join(' · '))}</div>
 			</div>
 		</a>`;
@@ -591,10 +598,38 @@ function renderizarRecetas() {
 
 	cargarFotosCercanas(rejilla);
 	iniciarReveladoFilas(rejilla);
-	iniciarModal(recetas, categoria.id, rejilla);
+	// Reorder existing nodes, not the modal or its event handlers.
+	const reordenarFavoritas=()=>{
+		const guardadas=favoritasGuardadas();
+		const nodos=new Map([...rejilla.querySelectorAll(':scope > a[data-id]')].map(el=>[el.dataset.id,el]));
+		// Update the mark even when a recipe is already first and its order need not change.
+		for(const [id,nodo] of nodos){
+			const marcada=guardadas.has(id);
+			nodo.classList.toggle('is-favorite',marcada);
+			const label=(nodo.getAttribute('aria-label')||'').replace(/ · Favorita$/,'');
+			nodo.setAttribute('aria-label',label+(marcada?' · Favorita':''));
+		}
+		const anterior=[...nodos.keys()];
+		const orden=[...recetas].sort((a,b)=>ordenar(a,b,guardadas)).map(r=>r.id);
+		if(orden.every((id,i)=>anterior[i]===id))return;
+		const cabecera=document.querySelector('.SiteHeader')?.getBoundingClientRect().bottom||0;
+		const visible=[...nodos.values()].filter(el=>{const r=el.getBoundingClientRect();return r.bottom>cabecera&&r.top<innerHeight});
+		const ancla=rejilla.getBoundingClientRect().top<cabecera ? (visible.find(el=>!guardadas.has(el.dataset.id))||visible[0]) : null;
+		const posicion=ancla?.getBoundingClientRect().top;
+		orden.forEach(id=>{const nodo=nodos.get(id);if(nodo)rejilla.append(nodo)});
+		if(ancla){
+			const behavior=document.documentElement.style.scrollBehavior;
+			document.documentElement.style.scrollBehavior='auto';
+			window.scrollBy(0,ancla.getBoundingClientRect().top-posicion);
+			document.documentElement.style.scrollBehavior=behavior;
+		}
+	};
+	iniciarModal(recetas, categoria.id, rejilla,reordenarFavoritas);
+	// Returning from a modal or a cached category also respects the latest saved favorites.
+	window.addEventListener('pageshow', evento => {if(evento.persisted)reordenarFavoritas()});
 }
 
-function iniciarModal(recetas, categoriaId, rejilla) {
+function iniciarModal(recetas, categoriaId, rejilla, reordenarFavoritas) {
 	const modal = document.getElementById('ModalReceta');
 	if (!modal) return;
 
@@ -616,6 +651,22 @@ function iniciarModal(recetas, categoriaId, rejilla) {
 	let temporizadorCierre;
 	let scrollFondoGuardado = null;
 	let estilosBloqueoFondo = null;
+	const cabeceraFondo = document.querySelector('body > .SiteHeader');
+	let animacionCabeceraFondo = null;
+	let posicionCabeceraFondo = null;
+	const moverCabeceraFondo = (desde, hasta, duracion, curva) => {
+		if (!vistaMovil.matches || !cabeceraFondo || scrollFondoGuardado === null || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		animacionCabeceraFondo?.cancel();
+		const base = cabeceraFondo.getBoundingClientRect().top;
+		animacionCabeceraFondo = cabeceraFondo.animate([
+			{transform: `translate3d(0,${desde - base}px,0)`},
+			{transform: `translate3d(0,${hasta - base}px,0)`}
+		], {duration:duracion,easing:curva,fill:'both'});
+	};
+	const devolverCabecera = () => {
+		if (posicionCabeceraFondo === null || !cabeceraFondo) return;
+		moverCabeceraFondo(Math.max(-cabeceraFondo.offsetHeight, cabeceraFondo.getBoundingClientRect().top), posicionCabeceraFondo, 600, 'cubic-bezier(.4,0,.2,1)');
+	};
 	const propiedadesBloqueo = ['position', 'top', 'left', 'right', 'width'];
 	const bloquearScrollFondo = () => {
 		if (!window.matchMedia('(max-width:700px)').matches || scrollFondoGuardado !== null) return;
@@ -643,6 +694,8 @@ function iniciarModal(recetas, categoriaId, rejilla) {
 		const receta = recetas.find(item => item.id === id);
 		if (!receta) return;
 		window.clearTimeout(temporizadorCierre);
+		const inicioCabecera = cabeceraFondo?.getBoundingClientRect().top ?? 0;
+		if (scrollFondoGuardado === null) posicionCabeceraFondo = inicioCabecera;
 		contenedor.scrollTop = 0;
 		const zonaDesplazable = modal.querySelector('.ModalReceta_Desplazable');
 		if (zonaDesplazable) zonaDesplazable.scrollTop = 0;
@@ -687,6 +740,7 @@ function iniciarModal(recetas, categoriaId, rejilla) {
 		modal.setAttribute('aria-hidden', 'false');
 		bloquearScrollFondo();
 		document.body.classList.add('ModalReceta-open');
+		if (cabeceraFondo) moverCabeceraFondo(Math.max(-cabeceraFondo.offsetHeight,inicioCabecera), -cabeceraFondo.offsetHeight, 700, 'cubic-bezier(.2,.72,.25,1)');
 		encuadrarPortada();
 		contenedor.scrollTop = 0;
 		modal.focus({preventScroll:true});
@@ -695,6 +749,7 @@ function iniciarModal(recetas, categoriaId, rejilla) {
 	const cerrar = ({limpiarEnlace = true} = {}) => {
 		if (!modal.classList.contains('activo') || modal.classList.contains('is-closing')) return;
 		modal.classList.add('is-closing');
+		devolverCabecera();
 		modal.setAttribute('aria-hidden', 'true');
 		if (limpiarEnlace) history.replaceState(null, '', `${location.pathname}${location.search}`);
 		const duracion = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0
@@ -703,6 +758,10 @@ function iniciarModal(recetas, categoriaId, rejilla) {
 			modal.classList.remove('activo', 'is-closing');
 			document.body.classList.remove('ModalReceta-open');
 			restaurarScrollFondo();
+			animacionCabeceraFondo?.cancel();
+			animacionCabeceraFondo = null;
+			posicionCabeceraFondo = null;
+			reordenarFavoritas?.();
 			if (elementoDisparador?.isConnected) elementoDisparador.focus({preventScroll:true});
 			else rejilla.focus({preventScroll:true});
 		}, duracion);
