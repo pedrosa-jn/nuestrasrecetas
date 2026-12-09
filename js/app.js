@@ -564,7 +564,7 @@ function renderizarRecetas() {
 	document.title = `${categoria.nombre} · Cuaderno de recetas`;
 	titulo.classList.add('Title--artwork');
 	titulo.setAttribute('aria-label',categoria.nombre);
-	titulo.innerHTML = `<img class="CategoryTitleArtwork" width="${categoria.tituloAncho}" height="${categoria.tituloAlto}" src="./${textoSeguro(categoria.tituloSvg)}?v=titles-20261119" alt="" aria-hidden="true" fetchpriority="high">`;
+	titulo.innerHTML = `<img class="CategoryTitleArtwork" width="${categoria.tituloAncho}" height="${categoria.tituloAlto}" src="./${textoSeguro(categoria.tituloSvg)}?v=titles-slide-20261209" alt="" aria-hidden="true" fetchpriority="high">`;
 	const ordenRecetas = new Intl.Collator('es', { sensitivity: 'base', numeric: true });
 	const salsas = new Set(['mayonesa', 'tomate-frito', 'bechamel', 'salsa-cesar', 'salsa-de-vino']);
 	// Favorites are local to this browser, and are pinned first on each visit.
@@ -590,7 +590,7 @@ function renderizarRecetas() {
 		<a href="#${encodeURIComponent(receta.id)}" data-id="${textoSeguro(receta.id)}"${favoritas.has(receta.id)?' class="is-favorite"':''} aria-label="Ver receta: ${textoSeguro([receta.titulo, receta.autor].filter(Boolean).join(' '))}${favoritas.has(receta.id)?' · Favorita':''}">
 			<div class="Tarjeta">
 				<div class="bck-image${foto ? '' : ' bck-image--placeholder'}"${foto ? ` data-foto-receta="${textoSeguro(foto)}"` : ''} aria-hidden="true"></div>
-				<div class="Tarjeta_TXT"><div class="TarjetaTitle" style="--i:${(indice % 12) + 1}"><span class="TarjetaNombre${receta.tituloCorto ? ' TarjetaNombre--completo' : ''}">${textoSeguro(receta.titulo)}</span>${receta.tituloCorto ? `<span class="TarjetaNombre TarjetaNombre--corto">${textoSeguro(receta.tituloCorto)}</span>` : ''}${receta.autor ? ` <span class="TarjetaAutor">${textoSeguro(receta.autor)}</span>` : ''}</div><span class="TarjetaFavorita" aria-hidden="true"><svg viewBox="10 6 16 24" focusable="false"><path d="M26 6 L10 6 L10 18 C10 22.7 10 30 10 30 C10 30 18 23.5 18 23.5 C18 23.5 26 30 26 30 C26 30 26 22.7 26 18 L26 6 Z"/></svg></span></div>
+				<div class="Tarjeta_TXT"><div class="TarjetaTitle" style="--i:${(indice % 12) + 1}"><span class="TarjetaNombre${receta.tituloCorto ? ' TarjetaNombre--completo' : ''}">${textoSeguro(receta.titulo)}</span>${receta.tituloCorto ? `<span class="TarjetaNombre TarjetaNombre--corto">${textoSeguro(receta.tituloCorto)}</span>` : ''}${receta.autor ? ` ${autorConTrazo(receta.autor)}` : ''}</div><span class="TarjetaFavorita" aria-hidden="true"><svg viewBox="10 6 16 24" focusable="false"><path d="M26 6 L10 6 L10 18 C10 22.7 10 30 10 30 C10 30 18 23.5 18 23.5 C18 23.5 26 30 26 30 C26 30 26 22.7 26 18 L26 6 Z"/></svg></span></div>
 				<div class="TarjetaDescripcion" title="${textoSeguro(receta.tiempoNota || '')}">${textoSeguro([receta.tiempo || 'Por estimar', receta.dificultad || 'Por valorar'].join(' · '))}</div>
 			</div>
 		</a>`;
@@ -627,6 +627,12 @@ function renderizarRecetas() {
 	iniciarModal(recetas, categoria.id, rejilla,reordenarFavoritas);
 	// Returning from a modal or a cached category also respects the latest saved favorites.
 	window.addEventListener('pageshow', evento => {if(evento.persisted)reordenarFavoritas()});
+}
+
+function autorConTrazo(valor) {
+	const texto = String(valor || '').trim().replace(/\s+/g, ' ');
+	const prefijo = texto.match(/^(?:de\s+(?:(?:la|los|las)\s+)?|del\s+)/i)?.[0] || '';
+	return textoSeguro(prefijo) + '<span class="TarjetaAutor">' + textoSeguro(texto.slice(prefijo.length).trim()) + '</span>';
 }
 
 function iniciarModal(recetas, categoriaId, rejilla, reordenarFavoritas) {
@@ -712,8 +718,7 @@ function iniciarModal(recetas, categoriaId, rejilla, reordenarFavoritas) {
 		titulo.append(nombre);
 		if (receta.autor) {
 			const autor = document.createElement('span');
-			autor.className = 'TarjetaAutor';
-			autor.textContent = ` · ${receta.autor}`;
+			autor.innerHTML = ' · ' + autorConTrazo(receta.autor);
 			titulo.append(autor);
 		}
 		// Preparación activa estimada: excluye esperas y cocción sin intervención.

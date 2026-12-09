@@ -225,7 +225,7 @@
     motions.push(el.animate([
      {transform:transform(start,end)},
      {transform:'translate3d(0,0,0) scale(1,1)'}
-    ],{duration:490,easing:'cubic-bezier(.23,.75,.28,1)',fill:'both'}));
+    ],{duration:720,easing:'cubic-bezier(.37,.12,.25,1)',fill:'both'}));
    }
    await Promise.allSettled(motions.map(a=>a.finished));
   }catch{

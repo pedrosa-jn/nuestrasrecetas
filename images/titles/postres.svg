@@ -13,6 +13,12 @@
       .cls-3 {
         fill: #8b0000;
       }
+      @media (prefers-reduced-motion: no-preference) {
+        g.cls-1, g.cls-2 { transform-box: fill-box; transform-origin: center; animation: category-title-slide 2s cubic-bezier(.25,.45,.35,1) backwards; }
+        g.cls-1 { --title-offset: -9px; }
+        g.cls-2 { --title-offset: 9px; }
+        @keyframes category-title-slide { from { opacity: 0; transform: translateX(var(--title-offset)); } }
+      }
     </style>
   </defs>
   <g id="Titles">

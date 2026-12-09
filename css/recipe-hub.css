@@ -35,12 +35,12 @@
  }
  .RecipeHub_Dock button:active{transform:scale(.94)}
  .RecipeHub_Dock button:focus-visible,.RecipeHub_Menu a:focus-visible{outline:2px solid var(--hub-ink);outline-offset:2px}
- .RecipeHub_Dock button svg{display:block;width:23px;height:23px;flex:none;overflow:visible}
+ .RecipeHub_Dock button svg{display:block;width:26px;height:26px;flex:none;overflow:visible}
  .RecipeHub_Dock [data-search-open] svg{stroke-width:2}
  .RecipeHub_Dock .MobileTools_Label{display:none}
  .RecipeHub_Dock .MobileTools_Grid rect{transition:x 360ms cubic-bezier(.2,.8,.2,1),width 360ms cubic-bezier(.2,.8,.2,1),opacity 220ms ease}
  /* The original animated hamburger: no pill and no text in its open state. */
- .RecipeHub_Dock [data-hub-menu] svg{width:32px;height:32px;transition:transform 600ms cubic-bezier(.4,0,.2,1)}
+ .RecipeHub_Dock [data-hub-menu] svg{width:40px;height:40px;transition:transform 600ms cubic-bezier(.4,0,.2,1)}
  .RecipeHub_Dock [data-hub-menu] .ml{fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
  .RecipeHub_Dock [data-hub-menu] .ml-a{stroke-dasharray:12 63;stroke-dashoffset:0;transition:stroke-dasharray 600ms cubic-bezier(.4,0,.2,1),stroke-dashoffset 600ms cubic-bezier(.4,0,.2,1)}
  .RecipeHub_Dock [data-hub-menu][aria-expanded="true"] svg{transform:rotate(-45deg)}
@@ -104,3 +104,6 @@
 }
 
 @media(max-width:700px) and (prefers-reduced-motion:reduce){.ModalReceta::before{transition:none!important}}
+
+/* Center category artwork in the visible space between header and dock. */
+@media(max-width:700px){html.has-recipe-hub .SEC_Titulo{height:calc(100svh - 63px - 64px - env(safe-area-inset-bottom,0px));min-height:0}}
