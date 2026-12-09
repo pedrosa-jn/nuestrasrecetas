@@ -107,3 +107,17 @@
 
 /* Center category artwork in the visible space between header and dock. */
 @media(max-width:700px){html.has-recipe-hub .SEC_Titulo{height:calc(100svh - 63px - 64px - env(safe-area-inset-bottom,0px));min-height:0}}
+
+/* The home has no dock. Keep its original search and category layout. */
+.MobileTools[data-hub-only]{display:none!important}
+@media(max-width:700px) and (prefers-reduced-motion:no-preference){
+ .RecipeHub_Dock{view-transition-name:recipe-dock}
+ ::view-transition-group(recipe-dock){animation-duration:420ms;animation-timing-function:cubic-bezier(.22,.7,.35,1)}
+ ::view-transition-old(recipe-dock),::view-transition-new(recipe-dock){animation:none;mix-blend-mode:normal;height:100%}
+ ::view-transition-old(recipe-dock){opacity:0}
+ ::view-transition-new(recipe-dock){opacity:1}
+ ::view-transition-new(recipe-dock):only-child{animation:dock-arrival 420ms cubic-bezier(.22,.7,.35,1) both}
+ ::view-transition-old(recipe-dock):only-child{opacity:1;animation:dock-departure 360ms cubic-bezier(.4,0,.6,1) both}
+ @keyframes dock-arrival{from{transform:translateY(100%)}to{transform:translateY(0)}}
+ @keyframes dock-departure{from{transform:translateY(0)}to{transform:translateY(100%)}}
+}

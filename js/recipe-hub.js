@@ -1,5 +1,7 @@
 /* Local proof of concept. Reuses the real category search and grid controls. */
 (() => {
+ // The home already provides its own search and category navigation.
+ if (esRutaInicio(new URL(location.href))) return;
  const mobile=matchMedia('(max-width:700px)');
  const tools=document.getElementById('MobileTools');
  if(!tools)return;
@@ -42,4 +44,21 @@
  }
  mobile.addEventListener('change',adapt);
  adapt();
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const fromHome=()=>{try{const from=window.navigation?.activation?.from?.url || document.referrer;return !!from && new URL(from).origin===location.origin && esRutaInicio(new URL(from));}catch{return false}};
+ const enter=()=>{if(mobile.matches&&!reduced.matches&&fromHome())dock.animate([{transform:'translateY(100%)'},{transform:'translateY(0)'}],{duration:420,easing:'cubic-bezier(.22,.7,.35,1)'});};
+ // Cross-document transitions retain the named dock between categories.
+ // Browsers without that API get the same positional entrance/exit on links.
+ if ('onpagereveal' in window) window.addEventListener('pagereveal',e=>{if(!e.viewTransition)enter();},{once:true});
+ else if(document.readyState==='complete')enter();
+ else window.addEventListener('pageshow',e=>{if(!e.persisted)enter();},{once:true});
+ if(!('onpageswap' in window)){
+  document.addEventListener('click',e=>{
+   const target=e.target.closest('a[href]');
+   if(!target||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||target.target==='_blank'||target.hasAttribute('download')||!mobile.matches||reduced.matches)return;
+   const url=new URL(target.href,location.href);
+   if(url.origin!==location.origin||!esRutaInicio(url))return;
+   e.preventDefault();state(false);dock.animate([{transform:'translateY(0)'},{transform:'translateY(100%)'}],{duration:360,easing:'cubic-bezier(.4,0,.6,1)',fill:'forwards'}).finished.then(()=>location.assign(url.href),()=>location.assign(url.href));
+  });
+ }
 })();
